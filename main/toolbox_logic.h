@@ -2,6 +2,13 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
+
+#define TB_AP_PASSWORD_LENGTH 12
+
+/** Encode independent random bytes as an unambiguous WPA2 passphrase. */
+void tb_encode_ap_password(const uint8_t entropy[TB_AP_PASSWORD_LENGTH],
+                           char out[TB_AP_PASSWORD_LENGTH + 1]);
 
 /** Format a leaderboard score for the 240 px display. */
 void tb_format_score(float score, char *buf, size_t buf_len);

@@ -53,8 +53,36 @@ static void test_clamp(void)
     assert(tb_clamp_int(500, 0, 100) == 100);
 }
 
+static void test_session_password_alphabet(void)
+{
+    size_t counts[256] = {0};
+    uint8_t bytes[TB_AP_PASSWORD_LENGTH];
+    char password[TB_AP_PASSWORD_LENGTH + 1];
+    for (int sample = 0; sample < 256; ++sample) {
+        for (size_t j = 0; j < sizeof(bytes); ++j) {
+            bytes[j] = (uint8_t)(sample + j);
+        }
+        tb_encode_ap_password(bytes, password);
+        assert(strlen(password) == TB_AP_PASSWORD_LENGTH);
+        for (size_t j = 0; j < sizeof(bytes); ++j) {
+            assert(strchr("23456789ABCDEFGHJKLMNPQRSTUVWXYZ", password[j]) != NULL);
+            assert(j == 0 || password[j] != password[j - 1]);
+        }
+        ++counts[(unsigned char)password[0]];
+    }
+    size_t distinct = 0;
+    for (size_t i = 0; i < sizeof(counts) / sizeof(counts[0]); ++i) {
+        if (counts[i]) {
+            ++distinct;
+            assert(counts[i] == 8);
+        }
+    }
+    assert(distinct == 32);
+}
+
 int main(void)
 {
+    test_session_password_alphabet();
     test_score();
     test_bars();
     test_dates();

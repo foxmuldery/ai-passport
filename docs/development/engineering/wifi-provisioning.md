@@ -15,6 +15,10 @@ This is an optional application reference. The current `main` Wi-Fi demo only
 scans networks; it does not implement connection or provisioning. Do not enable
 networking for applications that do not need it.
 
+## AI Toolbox device setup
+
+On the `feature/ai-toolbox` firmware, open your phone's Wi-Fi settings and select the SSID on the device screen. Enter the 12-character WPA2 password shown beneath it. While connected, scan the on-screen URL QR code or open `http://192.168.4.1/`. Enter your home Wi-Fi and toolbox service details, then save. The device reboots and joins your network. A new setup boot generates a new hotspot password. If your phone remembers an older password, forget the hotspot and rejoin.
+
 ## Mini program name
 
 Use the companion mini program identified by the

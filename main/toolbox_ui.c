@@ -55,6 +55,7 @@ typedef struct {
 static lv_obj_t *s_main;
 static lv_obj_t *s_portal_page;
 static lv_obj_t *s_portal_ssid_label;
+static lv_obj_t *s_portal_password_label;
 static lv_obj_t *s_time_label;
 static lv_obj_t *s_net_label;
 static lv_obj_t *s_net_dot;
@@ -461,9 +462,11 @@ static void show_portal(bool show)
         char ssid[48];
         snprintf(ssid, sizeof(ssid), "Wi-Fi · %s", tb_portal_ssid());
         label_set(s_portal_ssid_label, ssid);
+        lv_label_set_text_fmt(s_portal_password_label, "密码 %s", tb_portal_password());
         lv_obj_clear_flag(s_portal_page, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(s_main, LV_OBJ_FLAG_HIDDEN);
     } else {
+        label_set(s_portal_password_label, "");
         lv_obj_add_flag(s_portal_page, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(s_main, LV_OBJ_FLAG_HIDDEN);
     }
@@ -770,10 +773,10 @@ static void build_portal_page(lv_obj_t *screen)
 
     s_portal_ssid_label = label_create(s_portal_page, "AI-Toolbox", &toolbox_font_14, COLOR_CYAN, 16,
                                        192, 208, 18);
-    label_create(s_portal_page, "扫码打开 192.168.4.1", &toolbox_font_12, COLOR_MUTED, 16, 214, 208,
+    label_create(s_portal_page, "扫码打开 192.168.4.1", &toolbox_font_12, COLOR_MUTED, 16, 238, 208,
                  18);
-    label_create(s_portal_page, "配网页密码 toolbox123", &toolbox_font_12, COLOR_DIM, 16, 236, 208,
-                 18);
+    s_portal_password_label = label_create(s_portal_page, "", &toolbox_font_14, COLOR_INK, 16,
+                                           214, 208, 20);
     label_create(s_portal_page, "保存后自动重启", &toolbox_font_12, COLOR_DIM, 16, 262, 208, 18);
     lv_obj_add_flag(s_portal_page, LV_OBJ_FLAG_HIDDEN);
 }
