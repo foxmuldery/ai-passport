@@ -28,6 +28,7 @@
 #include "key_guard.h"
 
 #include "toolbox_net.h"
+#include "toolbox_portal.h"
 #include "toolbox_ui.h"
 
 static const char *TAG = "tb_main";
@@ -55,6 +56,7 @@ static void on_key(bsp_btn_t btn, bsp_btn_ev_t ev, void *user)
 
 void app_main(void)
 {
+    tb_portal_prepare_password();
     setenv("TZ", "CST-8", 1);
     tzset();
 

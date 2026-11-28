@@ -77,3 +77,16 @@ int tb_clamp_int(int value, int min_value, int max_value)
     }
     return value;
 }
+
+
+void tb_encode_ap_password(const uint8_t entropy[TB_AP_PASSWORD_LENGTH],
+                           char out[TB_AP_PASSWORD_LENGTH + 1])
+{
+    // 32 symbols: the low five bits select each symbol with equal probability.
+    static const char alphabet[] = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    _Static_assert(sizeof(alphabet) == 33, "base32 alphabet length");
+    for (size_t i = 0; i < TB_AP_PASSWORD_LENGTH; ++i) {
+        out[i] = alphabet[entropy[i] & 31u];
+    }
+    out[TB_AP_PASSWORD_LENGTH] = '\0';
+}

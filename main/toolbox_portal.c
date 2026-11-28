@@ -1,9 +1,12 @@
 #include "toolbox_portal.h"
 
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "bootloader_random.h"
+#include "esp_random.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "esp_mac.h"
@@ -14,13 +17,14 @@
 #include "freertos/task.h"
 
 #include "toolbox_config.h"
+#include "toolbox_logic.h"
 
 static const char *TAG = "tb_portal";
-static const char *AP_PASSWORD = "toolbox123";
+static char s_password[TB_AP_PASSWORD_LENGTH + 1];
 
 static httpd_handle_t s_server;
 static char s_ssid[32];
-static bool s_active;
+static atomic_bool s_active;
 
 static const char *PAGE_HEAD =
     "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
@@ -151,10 +155,24 @@ static esp_err_t save_post(httpd_req_t *req)
     return ESP_OK;
 }
 
+void tb_portal_prepare_password(void)
+{
+    // app_main calls this once per boot, before the buttons use the ADC or Wi-Fi starts.
+    uint8_t entropy[TB_AP_PASSWORD_LENGTH];
+    bootloader_random_enable();
+    esp_fill_random(entropy, sizeof(entropy));
+    bootloader_random_disable();
+    tb_encode_ap_password(entropy, s_password);
+}
+
 esp_err_t tb_portal_start(void)
 {
     if (s_active) {
         return ESP_OK;
+    }
+
+    if (!s_password[0]) {
+        return ESP_ERR_INVALID_STATE;
     }
 
     uint8_t mac[6] = {0};
@@ -169,7 +187,8 @@ esp_err_t tb_portal_start(void)
     wifi_config_t ap = {0};
     strncpy((char *)ap.ap.ssid, s_ssid, sizeof(ap.ap.ssid) - 1);
     ap.ap.ssid_len = (uint8_t)strlen(s_ssid);
-    strncpy((char *)ap.ap.password, AP_PASSWORD, sizeof(ap.ap.password) - 1);
+    _Static_assert(sizeof(s_password) <= sizeof(ap.ap.password), "SoftAP passphrase capacity");
+    memcpy(ap.ap.password, s_password, sizeof(s_password));
     ap.ap.channel = 6;
     ap.ap.max_connection = 2;
     ap.ap.authmode = WIFI_AUTH_WPA2_PSK;
@@ -195,7 +214,7 @@ esp_err_t tb_portal_start(void)
     httpd_register_uri_handler(s_server, &save);
 
     s_active = true;
-    ESP_LOGI(TAG, "portal ready: SSID=%s password=%s http://192.168.4.1/", s_ssid, AP_PASSWORD);
+    ESP_LOGI(TAG, "portal ready: SSID=%s", s_ssid);
     return ESP_OK;
 }
 
@@ -207,4 +226,9 @@ bool tb_portal_active(void)
 const char *tb_portal_ssid(void)
 {
     return s_ssid;
+}
+
+const char *tb_portal_password(void)
+{
+    return s_active ? s_password : "";
 }
